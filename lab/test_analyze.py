@@ -32,7 +32,9 @@ tex = (out / 'resultados.tex').read_text(encoding='utf-8')
 assert 'Multiagente & r1-r2 & 1 & 100\\%' in tex, tex
 assert '& 7,0 & 1 \\\\' in tex, tex                  # 7 chamadas, 1 negada
 assert 'Executor & 30,0 & 3,0' in tex, tex
-assert '\\custoMedio}{0,30}' in tex, tex
+assert '\\custoMulti}{0,30}' in tex, tex          # custo por modo: o multi não entra na média do agente único
+assert '\\custoMedio}{?}' in tex, tex
+assert '\\turnosMulti}{15,00}' in tex, tex
 assert '\\ciclosMedios}{1,0}' in tex, tex
 trace = (out / 'trace.txt').read_text(encoding='latin-1')
 assert trace.index('[Diagnosticador]') < trace.index('[Executor]') < trace.index('[Validador]'), trace

@@ -46,4 +46,12 @@ A=$(dirname "$0")/agents
 "$A/exec/mx"  h1 ping -c 1 10.0.2.10                         >/dev/null 2>&1 && { echo "FALHOU: exec pingou"; exit 1; }
 MX_ROLE=rw "$A/diag/mx" r1 ip route replace 10.0.2.0/24 via 10.0.13.3 >/dev/null 2>&1 && { echo "FALHOU: papel sobrescrito"; exit 1; }
 "$A/diag/mx" r1 ip route >/dev/null 2>&1 || { echo "FALHOU: diag não leu"; exit 1; }
+
+# opções globais do ip: só a lista fechada (o iproute2 aceita prefixos e "--")
+nok r1 ip --batch - r show
+nok r1 ip -ba - r show
+nok r1 ip -ne x r show
+nok r1 ip -fo r show
+ok  r1 ip -br addr
+ok  r1 ip -4 route show
 echo "política OK ($(wc -l < "$MX_AUDIT") chamadas auditadas)"

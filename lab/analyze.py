@@ -145,7 +145,7 @@ def main():
     for r in runs:
         groups.setdefault((r['modo'], r['enlace']), []).append(r)
 
-    rows, cost, turns, model = [], [], [], '?'
+    rows, cost, turns, model = [], {}, {}, '?'  # custo e turnos por modo (llm, multi)
     papel_tempo, papel_cmds, ciclos = {p: [] for p in PAPEIS}, {p: [] for p in PAPEIS}, []
     for (mode, link), rs in sorted(groups.items()):
         ttr = [float(r['t_fim']) - float(r['t_inj']) for r in rs]
@@ -157,8 +157,8 @@ def main():
         for r in rs:
             fins = [resultado(s) for s in stems(r)]
             if any(fins):
-                cost.append(sum(f.get('total_cost_usd') or 0 for f in fins))
-                turns.append(sum(f.get('num_turns') or 0 for f in fins))
+                cost.setdefault(mode, []).append(sum(f.get('total_cost_usd') or 0 for f in fins))
+                turns.setdefault(mode, []).append(sum(f.get('num_turns') or 0 for f in fins))
             for s in stems(r):
                 model = next((e['model'] for e in events(s) if e.get('type') == 'system' and e.get('model')), model)
             if mode == 'multi':
@@ -173,8 +173,10 @@ def main():
     fmt = lambda xs: br(st.mean(xs), 2) if xs else '?'
     (OUT / 'resultados.tex').write_text(
         f"\\newcommand{{\\modeloLLM}}{{\\texttt{{{model.replace('_', chr(92) + '_')}}}}}\n"
-        f"\\newcommand{{\\custoMedio}}{{{fmt(cost)}}}\n"
-        f"\\newcommand{{\\turnosMedios}}{{{fmt(turns)}}}\n"
+        f"\\newcommand{{\\custoMedio}}{{{fmt(cost.get('llm'))}}}\n"
+        f"\\newcommand{{\\turnosMedios}}{{{fmt(turns.get('llm'))}}}\n"
+        f"\\newcommand{{\\custoMulti}}{{{fmt(cost.get('multi'))}}}\n"
+        f"\\newcommand{{\\turnosMulti}}{{{fmt(turns.get('multi'))}}}\n"
         f"\\newcommand{{\\ciclosMedios}}{{{br(st.mean(ciclos)) if ciclos else '?'}}}\n"
         f"\\newcommand{{\\linhasResultados}}{{\n" + '\n'.join(rows) + "\n}\n"
         f"\\newcommand{{\\linhasPapeis}}{{" + ''.join(  # sem linha em branco quando não há rodadas multi
@@ -187,7 +189,7 @@ def main():
     if pick:
         (OUT / 'trace.txt').write_text((trace_multi(pick) if modo == 'multi' else trace(pick)) + '\n',
                                        encoding='utf-8')
-    print('\n'.join(rows), f'\nmodelo={model} custo={fmt(cost)} turnos={fmt(turns)} trace={pick}')
+    print('\n'.join(rows), f'\nmodelo={model} custo={ {m: fmt(c) for m, c in cost.items()} } turnos={ {m: fmt(t) for m, t in turns.items()} } trace={pick}')
 
 
 if __name__ == '__main__':

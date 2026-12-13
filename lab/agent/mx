@@ -19,7 +19,11 @@ pid=$([[ $MX_DRYRUN ]] || pgrep -f "mininet:$node\$" | head -1)
 case $1 in
   ping|traceroute|tracepath) ;;
   ip)
-    [[ " $cmd " =~ \ -(n|netns|b|batch|force)\  ]] && deny "opção de ip não permitida"
+    # opções globais: lista fechada (o iproute2 aceita qualquer prefixo e "--", então nega o resto)
+    for a in "${@:2}"; do
+      [[ $a == -* && ! $a =~ ^--?(4|6|s|stats?|statistics|d|details?|br|brief|j|json|p|pretty|o|oneline|c|colou?r(=[a-z]+)?)$ ]] \
+        && deny "opção de ip não permitida"
+    done
     words=(); for a in "${@:2}"; do [[ $a == -* ]] || words+=("$a"); done
     obj=${words[0]} verb=${words[1]:-show}
     case $obj in
@@ -44,4 +48,4 @@ esac
 
 log ALLOW
 [[ $MX_DRYRUN ]] && exit 0
-exec timeout 90 sudo mnexec -a "$pid" "$@"
+exec timeout 90 sudo mnexec -a "$pid" "$@" </dev/null
