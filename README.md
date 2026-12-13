@@ -12,8 +12,8 @@ lab/run.sh          laço de experimentos -> lab/logs/runs.csv
 lab/analyze.py      métricas -> relatorio/resultados.tex e relatorio/trace.txt
 lab/test_mx.sh      checagem da política do mx e dos papéis (roda sem Mininet)
 lab/test_multi.sh   checagem da orquestração com um claude falso (test_stub/; roda sem Mininet)
-lab/test_*.py       checagem do extrator de JSON e do analyze.py
-lab/painel/         painel gráfico: acompanha as decisões do agente único e do script, ao vivo ou em replay
+lab/test_*.py       checagem do extrator de JSON, do analyze.py e do painel
+lab/painel/         painel gráfico: acompanha as decisões do agente único, da equipe e do script, ao vivo ou em replay
 relatorio/          relatorio.tex + refs.bib (modelo SBC)
 ```
 
@@ -47,6 +47,9 @@ python3 lab/painel/painel.py          # abrir http://localhost:8080 no navegador
   ALLOW/DENY do `mx`), a fase do ciclo (descoberta → sintoma → isolamento → correção → verificação → relatório),
   as perdas medidas em cada enlace, o caminho de ida e volta do tráfego e as rotas alteradas.
 - Clique em um passo para ver a topologia como estava naquele momento.
+- Nas rodadas da equipe multiagente, cada passo leva a cor e a etiqueta do agente que o executou, os cartões de
+  passagem mostram o diagnóstico, o relatório do executor e o veredito do validador, e o quadro *Equipe de agentes*
+  mostra quem está atuando, o estado de cada um e seus comandos e negações.
 - A fase de cada passo é classificada pelo painel a partir do comando, não pelo agente.
 - O painel só lê os logs. A única ação que ele executa é o `run.sh`, e só escuta em `127.0.0.1`.
 

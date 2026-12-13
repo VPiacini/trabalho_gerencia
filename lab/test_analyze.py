@@ -38,5 +38,5 @@ assert '\\turnosMulti}{15,00}' in tex, tex
 assert '\\ciclosMedios}{1,0}' in tex, tex
 trace = (out / 'trace.txt').read_text(encoding='latin-1')
 assert trace.index('[Diagnosticador]') < trace.index('[Executor]') < trace.index('[Validador]'), trace
-assert painel.listar(logs) == []  # rodadas multi ignoradas pelo painel, sem erro
+assert [x['id'] for x in painel.listar(logs)] == [rid]  # o painel lista a rodada multi
 print("analyze OK")
