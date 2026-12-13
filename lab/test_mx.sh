@@ -38,4 +38,12 @@ MX_ROLE=rw MX_PLAN=$plan nok r1 ip route replace 10.0.1.0/24 via 10.0.13.3
 MX_ROLE=rw MX_PLAN=$plan nok r1 ping -c 3 10.0.2.10
 MX_ROLE=rw MX_PLAN=$plan nok r1 ip addr show
 MX_ROLE=rw nok r1 ip route replace 10.0.2.0/24 via 10.0.13.3
+
+# wrappers das pastas dos agentes: o papel é fixo no arquivo
+A=$(dirname "$0")/agents
+"$A/diag/mx"  r1 ip route replace 10.0.2.0/24 via 10.0.13.3 >/dev/null 2>&1 && { echo "FALHOU: diag escreveu"; exit 1; }
+"$A/valid/mx" r1 ip route add 10.0.2.0/24 via 10.0.13.3     >/dev/null 2>&1 && { echo "FALHOU: valid escreveu"; exit 1; }
+"$A/exec/mx"  h1 ping -c 1 10.0.2.10                         >/dev/null 2>&1 && { echo "FALHOU: exec pingou"; exit 1; }
+MX_ROLE=rw "$A/diag/mx" r1 ip route replace 10.0.2.0/24 via 10.0.13.3 >/dev/null 2>&1 && { echo "FALHOU: papel sobrescrito"; exit 1; }
+"$A/diag/mx" r1 ip route >/dev/null 2>&1 || { echo "FALHOU: diag não leu"; exit 1; }
 echo "política OK ($(wc -l < "$MX_AUDIT") chamadas auditadas)"
