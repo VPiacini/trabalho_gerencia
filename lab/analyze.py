@@ -177,8 +177,8 @@ def main():
         f"\\newcommand{{\\turnosMedios}}{{{fmt(turns)}}}\n"
         f"\\newcommand{{\\ciclosMedios}}{{{br(st.mean(ciclos)) if ciclos else '?'}}}\n"
         f"\\newcommand{{\\linhasResultados}}{{\n" + '\n'.join(rows) + "\n}\n"
-        f"\\newcommand{{\\linhasPapeis}}{{\n" + '\n'.join(
-            f"{PAPEIS[p]} & {br(st.mean(papel_tempo[p]))} & {br(st.mean(papel_cmds[p]))} \\\\"
+        f"\\newcommand{{\\linhasPapeis}}{{" + ''.join(  # sem linha em branco quando não há rodadas multi
+            f"\n{PAPEIS[p]} & {br(st.mean(papel_tempo[p]))} & {br(st.mean(papel_cmds[p]))} \\\\"
             for p in PAPEIS if papel_tempo[p]) + "\n}\n", encoding='utf-8')
 
     modo = 'multi' if any(r['modo'] == 'multi' for r in runs) else 'llm'
