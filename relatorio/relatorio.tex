@@ -94,7 +94,11 @@ rede de forma independente e emite um veredito em JSON. Se ele reprovar, o caso 
 diagnosticador com o diagnóstico e o veredito anteriores (no máximo dois ciclos). Cada agente
 é um processo \texttt{claude -p} separado, em sua própria pasta, com seu \texttt{CLAUDE.md} e
 sua cópia da ferramenta \texttt{mx}, que aplica a política do papel, registra a chamada em
-log de auditoria e executa o comando no nó Mininet via \texttt{mnexec}.
+log de auditoria e executa o comando no nó Mininet via \texttt{mnexec}. Para acompanhar a
+cooperação, um painel web lê os mesmos logs e reproduz cada rodada, ao vivo ou em
+\emph{replay}: mostra qual agente está atuando, o raciocínio e os comandos de cada um com o
+veredito das camadas de segurança, as mensagens trocadas entre os agentes (diagnóstico,
+relatório da execução e veredito) e o caminho do tráfego na topologia.
 
 \begin{figure}[ht]
 \centering
