@@ -1,6 +1,8 @@
 #!/bin/bash
 # mx <nó> <comando...>: única ferramenta de rede do agente. Aplica a política de
 # segurança, registra a chamada em $MX_AUDIT e executa o comando no namespace do nó.
+# MX_ROLE=ro: somente leitura. MX_ROLE=rw: só ip route, e escrita só nos pares nó/destino
+# listados em $MX_PLAN (linhas "<nó> <destino> via <gw>"). Sem MX_ROLE: política completa.
 node=${1:?uso: mx <nó> <comando...>}; shift
 cmd="$*"
 audit=${MX_AUDIT:-/tmp/mx_audit.log}
@@ -12,6 +14,8 @@ run()  { [[ $MX_DRYRUN ]] || timeout 90 sudo mnexec -a "$pid" "$@"; }
 pid=$([[ $MX_DRYRUN ]] || pgrep -f "mininet:$node\$" | head -1)
 [[ $pid || $MX_DRYRUN ]] || { echo "nó $node não está em execução" >&2; exit 1; }
 
+[[ $MX_ROLE == rw && $1 != ip ]] && deny "executor só usa ip route"
+
 case $1 in
   ping|traceroute|tracepath) ;;
   ip)
@@ -22,11 +26,16 @@ case $1 in
       r|ro|rou|route)
         [[ $verb =~ ^(show|list|get|add|replace|change|del|delete)$ ]] || deny "ip route $verb"
         if [[ $verb =~ ^(add|replace|change|del|delete)$ ]]; then
+          [[ $MX_ROLE == ro ]] && deny "papel somente leitura"
+          [[ $MX_ROLE == rw ]] && ! { [[ -r $MX_PLAN ]] &&
+            awk -v n="$node" -v d="${words[2]}" '$1 == n && $2 == d { f = 1 } END { exit !f }' "$MX_PLAN"; } \
+            && deny "mudança fora do plano aprovado"
           [[ $node == h* ]] && deny "hosts são somente leitura; altere apenas roteadores"
           [[ $verb == del* ]] && run ip -4 route show proto kernel | grep -q "^${words[2]} " \
             && deny "rota conectada ${words[2]} não pode ser removida"
         fi ;;
       a|addr|address|l|link|n|neigh|neighbor|neighbour)
+        [[ $MX_ROLE == rw ]] && deny "executor só usa ip route"
         [[ $verb =~ ^(show|list)$ ]] || deny "ip $obj é somente leitura" ;;
       *) deny "ip $obj não permitido" ;;
     esac ;;
